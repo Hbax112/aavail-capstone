@@ -24,10 +24,25 @@ End-to-end AI workflow for forecasting AAVAIL's next 30-day revenue (combined ac
 ![Missing Values](images/eda_missing_values.png)
 ![Daily Time Series](images/eda_revenue_timeseries.png)
 
-## Model Comparison vs. Baseline
-```text
-(Lipește aici tabelul printat de: python generate_visuals.py)
-```
+
+## Models vs baseline
+
+Using a chronological train/test split (75% / 25%) for all countries combined, I compared a simple baseline (previous 28 days scaled up to 30 days) against Ridge, Random Forest, and Gradient Boosting:
+
+| Model | RMSE | MAE |
+| --- | ---: | ---: |
+| `baseline_prev28` | 28,553.63 | 24,289.97 |
+| `gradient_boosting` | 43,133.37 | 38,747.82 |
+| `random_forest` | 59,745.22 | 52,366.60 |
+| `ridge` | 247,003.58 | 234,903.85 |
+
+Among the ML models, Gradient Boosting clearly performed best (and is the model `model.py` selects and retrains on all data before saving), while Ridge struggled badly—probably due to correlated lag features and distribution shift in the hold-out window. Interestingly, the simple trailing 28-day baseline still beat all three ML regressors on this split, which makes sense given the relatively short time series and noisy revenue spikes; a solid next iteration would be comparing against Prophet/SARIMA or incorporating calendar/seasonality features.
+
+*(Small note: these table numbers come from running `generate_visuals.py` locally with `scikit-learn 1.6.1`. In the Docker `/predict` response below, `gradient_boosting` reports `rmse_uncertainty: 43187.93`—a ~54.56 difference caused by `scikit-learn 1.9.1` running inside the container.)*
+
+![Model Comparison Metrics](images/model_comparison_metrics.png)
+![Actual vs Baseline vs Best Model](images/model_vs_baseline.png)
+
 
 ![Model Comparison Metrics](images/model_comparison_metrics.png)
 ![Actual vs Baseline vs Best Model](images/model_vs_baseline.png)
