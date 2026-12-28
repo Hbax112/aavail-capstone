@@ -1,0 +1,3 @@
+unique_id,timestamp,country,y_pred,y_proba,target_date,model_version,runtime
+6d427cf9-1b2c-4070-898c-8a3705d8eb97,Mon Dec 28 20:41:46 2026,all,[197033.19],"{'rmse_uncertainty': 43133.37, 'ci_lower': 153899.82, 'ci_upper': 240166.56}",2019-06-01,1.0,0.0364
+918c369b-7d74-4fe0-973d-23794b2b211a,Mon Dec 28 20:41:46 2026,united_kingdom,[173029.27],"{'rmse_uncertainty': 33818.97, 'ci_lower': 139210.3, 'ci_upper': 206848.24}",2019-06-01,1.0,0.0261

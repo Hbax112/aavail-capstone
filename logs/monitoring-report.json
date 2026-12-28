@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "total_predictions": 2,
+  "avg_runtime_sec": 0.03125,
+  "max_runtime_sec": 0.0364,
+  "drift_threshold_ratio": 1.5,
+  "countries": {
+    "all": {
+      "count": 1,
+      "pred_mean": 197033.19,
+      "train_mean": 194242.84,
+      "wasserstein_distance": 49840.17,
+      "drift_ratio": 0.576,
+      "isolation_forest_outliers": null,
+      "status": "OK"
+    },
+    "united_kingdom": {
+      "count": 1,
+      "pred_mean": 173029.27,
+      "train_mean": 174320.33,
+      "wasserstein_distance": 45207.54,
+      "drift_ratio": 0.534,
+      "isolation_forest_outliers": null,
+      "status": "OK"
+    }
+  }
+}

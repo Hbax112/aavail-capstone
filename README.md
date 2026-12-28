@@ -1,1 +1,92 @@
-# aavail-capstone
+# AAVAIL 30-Day Revenue Forecasting Pipeline
+
+End-to-end AI workflow for forecasting AAVAIL's next 30-day revenue (combined across all countries and for each of the top 10 revenue-generating countries), with automated data ingestion, model comparison, Flask API, isolated unit tests, drift monitoring, and Docker deployment.
+
+## Peer-Review Criteria Mapping
+
+| # | Criterion | Artifact |
+| --- | --- | --- |
+| 1 | Unit tests for the API | `unittests/ApiTests.py` |
+| 2 | Unit tests for the model | `unittests/ModelTests.py` |
+| 3 | Unit tests for logging | `unittests/LoggerTests.py` |
+| 4 | Single script runs all tests & passes | `run-tests.py` |
+| 5 | Performance monitoring mechanism | `monitoring.py` (Wasserstein distance + IsolationForest + latency stats) |
+| 6 | Read/write test isolation from prod | `test=True` flag (`models/test-*.joblib`, `logs/*-test.log`) + `app.config["TEST_MODE"]` |
+| 7 | API works for one country & `all` | `app.py` (`/predict`, `/train`, `/logs`) |
+| 8 | Data ingestion as function/script | `cslib.py` (`fetch_data`, `convert_to_ts`, `fetch_ts`) |
+| 9 | Multiple models compared | `model.py`, `generate_visuals.py` |
+| 10 | EDA uses visualizations | `images/eda_*.png` |
+| 11 | Working Docker image | `Dockerfile`, `requirements.txt` |
+| 12 | Model vs. baseline visualization | `images/model_comparison_metrics.png`, `images/model_vs_baseline.png` |
+
+## EDA Visualizations
+![Top 10 Countries](images/eda_top_countries.png)
+![Missing Values](images/eda_missing_values.png)
+![Daily Time Series](images/eda_revenue_timeseries.png)
+
+## Model Comparison vs. Baseline
+```text
+(Lipește aici tabelul printat de: python generate_visuals.py)
+```
+
+![Model Comparison Metrics](images/model_comparison_metrics.png)
+![Actual vs Baseline vs Best Model](images/model_vs_baseline.png)
+
+## How to Run
+```bash
+pip install -r requirements.txt
+python cslib.py
+python model.py
+python run-tests.py
+python monitoring.py
+```
+
+### Unit Test Output (Docker)
+```text
+test_01_home (ApiTests.ApiTests.test_01_home) ... ok
+test_02_predict_all (ApiTests.ApiTests.test_02_predict_all) ... ok
+test_03_predict_single_country_flat_json (ApiTests.ApiTests.test_03_predict_single_country_flat_json) ... ok
+test_04_predict_invalid_input (ApiTests.ApiTests.test_04_predict_invalid_input) ... ok
+test_05_logs_endpoints (ApiTests.ApiTests.test_05_logs_endpoints) ... ok
+test_06_train_endpoint (ApiTests.ApiTests.test_06_train_endpoint) ... ok
+test_01_train_log_create_and_fill (LoggerTests.LoggerTests.test_01_train_log_create_and_fill) ... ok
+test_02_predict_log_create_and_fill (LoggerTests.LoggerTests.test_02_predict_log_create_and_fill) ... ok
+test_01_train_creates_isolated_test_models (ModelTests.ModelTests.test_01_train_creates_isolated_test_models) ... ok
+test_02_load_returns_models_and_data (ModelTests.ModelTests.test_02_load_returns_models_and_data) ... ok
+test_03_predict_all_and_single_country (ModelTests.ModelTests.test_03_predict_all_and_single_country) ... ok
+test_04_predict_rejects_invalid_inputs (ModelTests.ModelTests.test_04_predict_rejects_invalid_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.337s
+
+OK
+```
+
+### Docker Build & Run
+```bash
+docker build -t aavail-capstone .
+docker run --rm -p 8080:8080 --name aavail-api aavail-capstone
+docker run --rm aavail-capstone python run-tests.py
+```
+
+### Example API Calls (`all` and `united_kingdom`)
+```bash
+curl -X POST http://localhost:8080/predict -H "Content-Type: application/json" \
+  -d '{"query": {"country": "all", "year": "2019", "month": "06", "day": "01"}}'
+```
+```json
+{"country":"all","model_name":"gradient_boosting","model_version":1.0,"note":"exact_date","target_date":"2019-06-01","y_pred":[197033.19],"y_proba":{"ci_lower":153845.26,"ci_upper":240221.12,"rmse_uncertainty":43187.93}}
+```
+
+```bash
+curl -X POST http://localhost:8080/predict -H "Content-Type: application/json" \
+  -d '{"query": {"country": "united_kingdom", "year": "2019", "month": "06", "day": "01"}}'
+```
+```json
+{"country":"united_kingdom","model_name":"gradient_boosting","model_version":1.0,"note":"exact_date","target_date":"2019-06-01","y_pred":[173029.27],"y_proba":{"ci_lower":139210.3,"ci_upper":206848.24,"rmse_uncertainty":33818.97}}
+```
+
+### Monitoring Output
+```json
+(Lipește aici output-ul printat de: python monitoring.py)
+```
